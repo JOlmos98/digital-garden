@@ -1,0 +1,69 @@
+---
+import '../styles/global.css'
+
+type Frontmatter = {
+  lang: 'es' | 'en'
+  title: string
+  description?: string
+  author: string
+  published?: Date
+  updated?: Date
+  garden_stage: 'seed' | 'budding' | 'evergreen'
+  tags: string[]
+}
+
+const { frontmatter } = Astro.props as { frontmatter: Frontmatter }
+
+const formatter = new Intl.DateTimeFormat(frontmatter.lang === 'es' ? 'es-ES' : 'en-US', {
+  dateStyle: 'medium',
+})
+
+const published = frontmatter.published ? formatter.format(frontmatter.published) : undefined
+const updated = frontmatter.updated ? formatter.format(frontmatter.updated) : undefined
+---
+
+<!doctype html>
+<html lang={frontmatter.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{frontmatter.title}</title>
+    {frontmatter.description && <meta name="description" content={frontmatter.description} />}
+  </head>
+  <body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
+    <main class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+      <a class="text-sm text-emerald-300 underline-offset-4 hover:underline" href={`/${frontmatter.lang}`}>
+        Digital Garden
+      </a>
+
+      <article class="prose prose-invert mt-10 max-w-none prose-headings:text-zinc-50 prose-a:text-emerald-300 prose-strong:text-zinc-100">
+        <header class="mb-10 border-b border-zinc-800 pb-8">
+          <p class="mb-3 text-sm font-medium uppercase tracking-wide text-emerald-300">
+            {frontmatter.garden_stage}
+          </p>
+          <h1>{frontmatter.title}</h1>
+          {frontmatter.description && <p class="lead">{frontmatter.description}</p>}
+
+          <div class="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-zinc-400">
+            <span>{frontmatter.author}</span>
+            {published && <span>Publicado: {published}</span>}
+            {updated && <span>Actualizado: {updated}</span>}
+          </div>
+
+          {frontmatter.tags.length > 0 && (
+            <ul class="mt-5 flex list-none flex-wrap gap-2 p-0">
+              {frontmatter.tags.map((tag) => (
+                <li class="m-0 rounded border border-zinc-700 px-2 py-1 text-xs text-zinc-300">
+                  #{tag}
+                </li>
+              ))}
+            </ul>
+          )}
+        </header>
+
+        <slot />
+      </article>
+    </main>
+  </body>
+</html>
